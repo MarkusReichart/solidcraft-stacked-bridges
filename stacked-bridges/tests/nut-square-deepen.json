@@ -1,0 +1,38 @@
+{
+  "entry": "bridges",
+  "design": "nuttrap.json",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "point": [
+          12.4,
+          10,
+          2.6
+        ]
+      }
+    ],
+    "pattern": "square"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "pockets": 1,
+        "features": [
+          {
+            "outline": "polygon",
+            "sides": 6,
+            "hole_diameter": 3.4
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 3857.1030124167382
+      }
+    }
+  }
+}

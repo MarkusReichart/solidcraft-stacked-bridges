@@ -1,0 +1,171 @@
+{
+  "format": "solidcraft/76",
+  "name": "nuttrap",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Block",
+      "suppressed": false,
+      "body_names": [
+        "Body1"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [0.0, 0.0, 0.0],
+      "length": "20",
+      "width": "20",
+      "height": "10",
+      "operation": "new_body"
+    },
+    {
+      "id": 2,
+      "name": "Nut pocket",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [13.290896534380867, 10.0],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [11.645448267190433, 12.85],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [8.354551732809567, 12.85],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [6.709103465619133, 10.0],
+            "fixed": false
+          },
+          {
+            "id": "l4.end",
+            "pos": [8.354551732809567, 7.15],
+            "fixed": false
+          },
+          {
+            "id": "l5.end",
+            "pos": [11.645448267190433, 7.15],
+            "fixed": false
+          },
+          {
+            "id": "l6.end",
+            "pos": [13.290896534380867, 10.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "l5",
+            "type": "line",
+            "a": 5,
+            "b": 6,
+            "construction": false
+          },
+          {
+            "id": "l6",
+            "type": "line",
+            "a": 6,
+            "b": 7,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "l": 6
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "M3 nut trap",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "type": "extrude",
+      "sketch": 2,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "2.6",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "cut"
+    },
+    {
+      "id": 4,
+      "name": "M3 hole",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "face_names": [
+        "F3:top"
+      ],
+      "type": "hole",
+      "position": [10.0, 10.0, 2.6],
+      "direction": [0.0, 0.0, 1.0],
+      "diameter": "3.4",
+      "hole": {
+        "type": "simple"
+      }
+    }
+  ],
+  "next_id": 5,
+  "reserved_body_names": [
+    "Body1"
+  ],
+  "next_component_color_index": 0
+}

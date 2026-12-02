@@ -1,0 +1,76 @@
+{
+  "id": "stacked-bridges",
+  "name": "Stacked Bridges",
+  "version": "1.0.0",
+  "description": "Adds thin bridge layers under the ceiling of a counterbore or nut trap, each turned against the one below, so the hole above prints without support.",
+  "min_host_version": "0.53.0",
+  "updates": {"github": "MarkusReichart/solidcraft-stacked-bridges"},
+  "capabilities": ["commands@0.2"],
+  "runtime": {
+    "module": "stacked-bridges.wasm",
+    "commands": [
+      "inspect.classify_points",
+      "model.edges",
+      "model.faces",
+      "sketch.create",
+      "sketch.arc.three_point",
+      "sketch.circle.center",
+      "sketch.line",
+      "sketch.finish",
+      "solid.extrude"
+    ],
+    "entries": [{
+      "name": "bridges",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "x-solidcraft-field-order": "declared",
+        "required": ["faces"],
+        "properties": {
+          "faces": {
+            "type": "array", "title": "Pockets",
+            "description": "Click the ceiling of a counterbore or nut trap (the flat face looking down around the hole), or one of its walls. Several pockets at once are fine.",
+            "minItems": 1,
+            "x-solidcraft-selection": {"version": 1, "accept": ["face"]}
+          },
+          "pattern": {
+            "type": "string", "title": "Pattern", "default": "square",
+            "oneOf": [
+              {"const": "square", "title": "Square: 2 layers, 0° and 90°", "description": "The opening ends as a square round the hole; the lowest bridge stack."},
+              {"const": "hex", "title": "Hexagon: 3 layers, 60° apart", "description": "The opening ends as a hexagon, closer round the hole; in a nut trap it lines up with the nut."},
+              {"const": "octagon", "title": "Octagon: 4 layers, 45° apart", "description": "The opening ends as an octagon, closest round the hole; 0° and 90° first, then 45° and 135°."},
+              {"const": "membrane", "title": "Sacrificial layer", "description": "One closed layer over the hole, just above the ceiling; push or drill it out after printing."}
+            ]
+          },
+          "layer_height": {
+            "type": "number", "title": "Layer height", "default": 0.2, "minimum": 0.05, "maximum": 1, "unit": "mm",
+            "description": "Your slicer's layer height: each bridge layer is one layer thick."
+          },
+          "keep_seat": {
+            "type": "boolean", "title": "Deepen the pocket", "default": true,
+            "description": "On: the pocket is cut deeper by the bridges' height, so the screw head or nut sits as deep as before. Off: the bridges take that height from the pocket.",
+            "x-solidcraft-visible-when": {"not": {"field": "pattern", "eq": "membrane"}}
+          },
+          "direction": {
+            "type": "number", "title": "First bridge direction", "default": 0, "minimum": -180, "maximum": 180, "unit": "deg",
+            "description": "Turns the first bridge from its default: along X in a round pocket (along Y when X points up), from flat to flat in a nut trap.",
+            "x-solidcraft-visible-when": {"not": {"field": "pattern", "eq": "membrane"}}
+          },
+          "up": {
+            "type": "string", "title": "Print direction (up)", "default": "+Z",
+            "oneOf": [
+              {"const": "+Z", "title": "+Z"},
+              {"const": "-Z", "title": "-Z"},
+              {"const": "+Y", "title": "+Y"},
+              {"const": "-Y", "title": "-Y"},
+              {"const": "+X", "title": "+X"},
+              {"const": "-X", "title": "-X"}
+            ]
+          }
+        }
+      },
+      "slots": [{"kind": "ribbon", "name": "Model"}]
+    }],
+    "limits": {"fuel": 1000000000, "memory_mib": 32, "deadline_ms": 5000}
+  }
+}

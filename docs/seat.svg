@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="460" viewBox="0 0 1300 460">
+<rect width="1300" height="460" fill="#ffffff"/>
+<path d="M91.0,370.0 L130.0,370.0 L130.0,188.0 L188.5,188.0 L188.5,58.0 L91.0,58.0 Z" fill="#c3ccd8" stroke="#2b3440" stroke-width="2"/>
+<rect x="130.0" y="188.0" width="58.5" height="20.8" fill="#93a1b5" stroke="#2b3440" stroke-width="1"/>
+<rect x="130.0" y="208.8" width="58.5" height="20.8" fill="#c3ccd8" stroke="#2b3440" stroke-width="1"/>
+<path d="M429.0,370.0 L390.0,370.0 L390.0,188.0 L331.5,188.0 L331.5,58.0 L429.0,58.0 Z" fill="#c3ccd8" stroke="#2b3440" stroke-width="2"/>
+<rect x="331.5" y="188.0" width="58.5" height="20.8" fill="#93a1b5" stroke="#2b3440" stroke-width="1"/>
+<rect x="331.5" y="208.8" width="58.5" height="20.8" fill="#c3ccd8" stroke="#2b3440" stroke-width="1"/>
+<line x1="400.0" y1="229.6" x2="459.0" y2="229.6" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="465.0" y="234.6" font-size="15" fill="#c0392b" font-family="Segoe UI, Helvetica, Arial, sans-serif">seat = ceiling as designed</text>
+<text x="260" y="420" text-anchor="middle" font-size="20" fill="#2b3440" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Deepen the pocket: on</text>
+<path d="M691.0,370.0 L730.0,370.0 L730.0,229.6 L788.5,229.6 L788.5,58.0 L691.0,58.0 Z" fill="#c3ccd8" stroke="#2b3440" stroke-width="2"/>
+<rect x="730.0" y="229.6" width="58.5" height="20.8" fill="#93a1b5" stroke="#2b3440" stroke-width="1"/>
+<rect x="730.0" y="250.4" width="58.5" height="20.8" fill="#c3ccd8" stroke="#2b3440" stroke-width="1"/>
+<path d="M1029.0,370.0 L990.0,370.0 L990.0,229.6 L931.5,229.6 L931.5,58.0 L1029.0,58.0 Z" fill="#c3ccd8" stroke="#2b3440" stroke-width="2"/>
+<rect x="931.5" y="229.6" width="58.5" height="20.8" fill="#93a1b5" stroke="#2b3440" stroke-width="1"/>
+<rect x="931.5" y="250.4" width="58.5" height="20.8" fill="#c3ccd8" stroke="#2b3440" stroke-width="1"/>
+<line x1="1000.0" y1="229.6" x2="1059.0" y2="229.6" stroke="#2b3440" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="1065.0" y="234.6" font-size="15" fill="#2b3440" font-family="Segoe UI, Helvetica, Arial, sans-serif">ceiling as designed</text>
+<line x1="1000.0" y1="271.2" x2="1059.0" y2="271.2" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1065.0" y="276.2" font-size="15" fill="#c0392b" font-family="Segoe UI, Helvetica, Arial, sans-serif">seat, 2 layers lower</text>
+<text x="860" y="420" text-anchor="middle" font-size="20" fill="#2b3440" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="600">Deepen the pocket: off</text>
+<text x="650.0" y="30" text-anchor="middle" font-size="16" fill="#2b3440" font-family="Segoe UI, Helvetica, Arial, sans-serif">An M5 counterbore with two bridge layers, print direction up (schematic; layers drawn 4 times thicker)</text>
+</svg>

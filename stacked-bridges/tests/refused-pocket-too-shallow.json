@@ -1,0 +1,24 @@
+{
+  "entry": "bridges",
+  "design": "counterbore.json",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "point": [
+          10.5,
+          10,
+          3.4
+        ]
+      }
+    ],
+    "pattern": "octagon",
+    "layer_height": 1,
+    "keep_seat": false
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "only 3.4 mm deep"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "entry": "bridges",
+  "design": "counterbore.json",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "point": [
+          10.5,
+          10,
+          3.4
+        ]
+      }
+    ],
+    "pattern": "square"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "pockets": 1,
+        "layers": 2,
+        "features": [
+          {
+            "outline": "round",
+            "hole_diameter": 3.4,
+            "pocket_diameter": 6.5,
+            "deepened": true
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 6425.287107120402
+      }
+    }
+  }
+}

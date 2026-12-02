@@ -1,0 +1,22 @@
+{
+  "entry": "bridges",
+  "design": "counterbore.json",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "point": [
+          10.5,
+          10,
+          3.4
+        ]
+      }
+    ],
+    "up": "-Z"
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "looks up"
+  }
+}

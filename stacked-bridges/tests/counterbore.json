@@ -1,0 +1,76 @@
+{
+  "format": "solidcraft/76",
+  "name": "counterbore",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Block",
+      "suppressed": false,
+      "body_names": [
+        "Body1"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [0.0, 0.0, 0.0],
+      "length": "30",
+      "width": "20",
+      "height": "12",
+      "operation": "new_body"
+    },
+    {
+      "id": 2,
+      "name": "M3 counterbore",
+      "suppressed": false,
+      "param_names": [
+        "d4",
+        "d5",
+        "d6"
+      ],
+      "face_names": [
+        "F1:-z"
+      ],
+      "type": "hole",
+      "position": [8.0, 10.0, 0.0],
+      "direction": [0.0, 0.0, 1.0],
+      "diameter": "3.4",
+      "hole": {
+        "type": "counterbore",
+        "cb_diameter": "6.5",
+        "cb_depth": "3.4"
+      }
+    },
+    {
+      "id": 3,
+      "name": "M5 counterbore",
+      "suppressed": false,
+      "param_names": [
+        "d7",
+        "d8",
+        "d9"
+      ],
+      "face_names": [
+        "F1:-z"
+      ],
+      "type": "hole",
+      "position": [21.0, 10.0, 0.0],
+      "direction": [0.0, 0.0, 1.0],
+      "diameter": "5.5",
+      "hole": {
+        "type": "counterbore",
+        "cb_diameter": "10",
+        "cb_depth": "5.4"
+      }
+    }
+  ],
+  "next_id": 4,
+  "reserved_body_names": [
+    "Body1"
+  ],
+  "next_component_color_index": 0
+}
