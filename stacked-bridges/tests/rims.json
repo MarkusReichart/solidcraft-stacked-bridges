@@ -1,0 +1,381 @@
+{
+  "format": "solidcraft/76",
+  "name": "rims",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Block",
+      "suppressed": false,
+      "body_names": [
+        "Body1"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [0.0, 0.0, 0.0],
+      "length": "70",
+      "width": "24",
+      "height": "12",
+      "operation": "new_body"
+    },
+    {
+      "id": 2,
+      "name": "Round pockets",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "c1.center",
+            "pos": [12.0, 12.0],
+            "fixed": false
+          },
+          {
+            "id": "c2.center",
+            "pos": [35.0, 12.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "c1",
+            "type": "circle",
+            "c": 1,
+            "r": 8.0,
+            "construction": false
+          },
+          {
+            "id": "c2",
+            "type": "circle",
+            "c": 2,
+            "r": 8.0,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "c": 2
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Round pockets",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "type": "extrude",
+      "sketch": 2,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "8",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "cut"
+    },
+    {
+      "id": 4,
+      "name": "Hex pocket",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [62.04145188432738, 12.0],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [60.02072594216369, 15.5],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [55.979274057836314, 15.5],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [53.95854811567262, 12.0],
+            "fixed": false
+          },
+          {
+            "id": "l4.end",
+            "pos": [55.97927405783631, 8.500000000000002],
+            "fixed": false
+          },
+          {
+            "id": "l5.end",
+            "pos": [60.02072594216369, 8.5],
+            "fixed": false
+          },
+          {
+            "id": "l6.end",
+            "pos": [62.04145188432738, 11.999999999999998],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "l5",
+            "type": "line",
+            "a": 5,
+            "b": 6,
+            "construction": false
+          },
+          {
+            "id": "l6",
+            "type": "line",
+            "a": 6,
+            "b": 7,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "l": 6
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Hex pocket",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "type": "extrude",
+      "sketch": 4,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "6",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "cut"
+    },
+    {
+      "id": 6,
+      "name": "Chamfer A",
+      "suppressed": false,
+      "param_names": [
+        "d6"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        }
+      ],
+      "edge_names": [
+        "F3:side:c1|F3:top#[F3:side:c1]"
+      ],
+      "type": "chamfer",
+      "edges": [
+        [20.0, 12.0, 8.0]
+      ],
+      "distance": "1.5"
+    },
+    {
+      "id": 7,
+      "name": "Fillet B",
+      "suppressed": false,
+      "param_names": [
+        "d7"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        }
+      ],
+      "edge_names": [
+        "F3:side:c2|F3:top#[F3:side:c2]"
+      ],
+      "type": "fillet",
+      "edges": [
+        [43.0, 12.0, 8.0]
+      ],
+      "radius": "1.5",
+      "turn": "auto"
+    },
+    {
+      "id": 8,
+      "name": "Chamfer C",
+      "suppressed": false,
+      "param_names": [
+        "d8"
+      ],
+      "edge_refs": [
+        {
+          "dir": [-0.4999999999999992, 0.8660254037844389, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        },
+        {
+          "dir": [-1.0, 0.0, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        },
+        {
+          "dir": [-0.5000000000000006, -0.8660254037844383, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        },
+        {
+          "dir": [0.49999999999999944, -0.8660254037844389, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        },
+        {
+          "dir": [1.0, -4.395343283162425e-16, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        },
+        {
+          "dir": [0.49999999999999944, 0.8660254037844389, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 24.0, 12.0]
+        }
+      ],
+      "edge_names": [
+        "F5:side:l1|F5:top",
+        "F5:side:l2|F5:top",
+        "F5:side:l3|F5:top",
+        "F5:side:l4|F5:top",
+        "F5:side:l5|F5:top",
+        "F5:side:l6|F5:top"
+      ],
+      "type": "chamfer",
+      "edges": [
+        [61.03108891324553, 13.75, 6.0],
+        [58.0, 15.5, 6.0],
+        [54.96891108675447, 13.75, 6.0],
+        [54.96891108675447, 10.25, 6.0],
+        [58.0, 8.5, 6.0],
+        [61.03108891324553, 10.249999999999998, 6.0]
+      ],
+      "distance": "0.75",
+      "tangent_chain": false
+    },
+    {
+      "id": 9,
+      "name": "Hole A off axis",
+      "suppressed": false,
+      "param_names": [
+        "d9"
+      ],
+      "face_names": [
+        "F3:top#[F3:side:c1]"
+      ],
+      "type": "hole",
+      "position": [14.5, 13.0, 8.0],
+      "direction": [0.0, 0.0, 1.0],
+      "diameter": "4",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Hole B",
+      "suppressed": false,
+      "param_names": [
+        "d10"
+      ],
+      "face_names": [
+        "F3:top#[F3:side:c2]"
+      ],
+      "type": "hole",
+      "position": [35.0, 12.0, 8.0],
+      "direction": [0.0, 0.0, 1.0],
+      "diameter": "4",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Hole C",
+      "suppressed": false,
+      "param_names": [
+        "d11"
+      ],
+      "face_names": [
+        "F5:top"
+      ],
+      "type": "hole",
+      "position": [58.0, 12.0, 6.0],
+      "direction": [0.0, 0.0, 1.0],
+      "diameter": "3.4",
+      "hole": {
+        "type": "simple"
+      }
+    }
+  ],
+  "next_id": 12,
+  "reserved_body_names": [
+    "Body1"
+  ],
+  "next_component_color_index": 0
+}

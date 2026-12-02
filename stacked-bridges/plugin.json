@@ -1,7 +1,7 @@
 {
   "id": "stacked-bridges",
   "name": "Stacked Bridges",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Adds thin bridge layers under the ceiling of a counterbore or nut trap, each turned against the one below, so the hole above prints without support.",
   "min_host_version": "0.53.0",
   "updates": {"github": "MarkusReichart/solidcraft-stacked-bridges"},

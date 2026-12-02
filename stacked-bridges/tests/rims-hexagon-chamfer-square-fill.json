@@ -1,0 +1,33 @@
+{
+  "entry": "bridges",
+  "design": "rims.json",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "point": [
+          55.8,
+          12,
+          6
+        ]
+      }
+    ],
+    "pattern": "square",
+    "keep_seat": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "pockets": 1,
+        "layers": 2
+      }
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 16620.42869663127
+      }
+    }
+  }
+}

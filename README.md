@@ -36,9 +36,11 @@ printing.
 
 ![The layers drawn from below, each in its own shade: square, hexagon and octagon in an M5 counterbore, and a hexagon in an M3 nut trap](docs/patterns.png)
 
-**Pockets.** A round counterbore, or a pocket with straight walls round the hole such as a hexagon
-or square nut trap (any convex polygon). The pocket's outline and the hole's size are read from
-the model. In a round pocket the first bridge runs along X (along Y when X points up); in a
+**Pockets.** A round counterbore or cavity, or a pocket with straight walls round the hole such as
+a hexagon or square nut trap (any convex polygon). The pocket's outline and the hole's size are
+read from the model. Where a chamfer or a round sits between the ceiling and the pocket's wall, the
+layers take the ceiling's own outline, inside it. In a round pocket the hole need not sit in the
+middle. In a round pocket the first bridge runs along X (along Y when X points up); in a
 polygon pocket it runs from flat to flat, the shortest span, so a hexagon pattern in a hexagon nut
 trap lines up with the nut. *First bridge direction* turns it from there.
 
@@ -83,8 +85,10 @@ solidcraft-cli plugin test stacked-bridges --require-cases
 The package for a release is a zip of `stacked-bridges/plugin.json` and
 `stacked-bridges/stacked-bridges.wasm` at its top level, named `stacked-bridges-<version>.zip`.
 
-`stacked-bridges/tests/` holds 18 cases on two test designs: a block with an M3 and an M5
-counterbore from the underside, and a block with an M3 hexagon nut trap. Each case that builds
+`stacked-bridges/tests/` holds 26 cases on three test designs: a block with an M3 and an M5
+counterbore from the underside, a block with an M3 hexagon nut trap, and a block with three pockets
+whose ceilings meet their walls in a chamfer or a round, one of them with its hole off the pocket's
+axis. Each case that builds
 checks the resulting volume against a value worked out in `src/expected.py` from the pockets'
 geometry, not taken from a run: the openings' areas from closed forms where there are some (slot
 across a circle, square, rhombus, hexagon, octagon), and otherwise from integrating the region's
@@ -97,9 +101,10 @@ value worked out beforehand to six decimal places (16063.139773 mm³).
 ## How it works
 
 - **Finding the pocket.** `model.faces` and `model.edges` give the ceiling's edges and the face on
-  the other side of each. The hole is the round wall going up from the ceiling; the pocket is the
-  round wall, or the ring of flat walls, going down from it. Its depth and the hole's length come
-  from the walls' areas. All picked pockets are read before the first change, because each
+  the other side of each. The hole is the round wall going up from the ceiling; the faces going
+  down from it are the pocket's walls, or a chamfer or round with the walls below it. The outline
+  is the ceiling's outer edge: one circle, or straight edges that close round the hole. The
+  pocket's depth and the hole's length come from the walls' areas. All picked pockets are read before the first change, because each
   feature renumbers the faces, and all are checked before any is changed.
 - **The layers.** Layer k's opening is the part of the pocket inside slots 1 to k, each slot a band
   as wide as the hole through its axis, turned by the pattern's angle; it is cut to the pocket's

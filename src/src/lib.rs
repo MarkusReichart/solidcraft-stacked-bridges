@@ -47,8 +47,9 @@ fn pattern(name: &str) -> Result<(Pattern, &'static str), PluginError> {
 /// The outline of a pocket seen along "up".
 #[derive(Clone)]
 enum Outline {
-    /// A round pocket of this radius, on the hole's axis.
-    Round(f64),
+    /// A round pocket: its radius and its axis's point on the ceiling's plane (the hole may sit
+    /// off it).
+    Round(f64, V3),
     /// A pocket with straight walls: its corners on the ceiling plane, in order.
     Polygon(Vec<V3>),
 }
@@ -128,8 +129,8 @@ enum Curve {
     Line(P2, P2),
     /// From `0` through `1` to `2`.
     Arc(P2, P2, P2),
-    /// Round the sketch's origin.
-    Circle(f64),
+    /// Its centre and radius.
+    Circle(P2, f64),
 }
 
 /// One feature: a sketch of closed loops on a plane, extruded along up.
@@ -153,14 +154,14 @@ struct Step {
 fn plan(pocket: &Pocket, pattern: Pattern, h: f64, keep_seat: bool, turn: f64, up: V3, field: &str) -> Result<Vec<Step>, PluginError> {
     let r = pocket.hole_radius;
     let x0 = match &pocket.outline {
-        Outline::Round(_) => reference_axis(up),
+        Outline::Round(..) => reference_axis(up),
         Outline::Polygon(corners) => flat_normal(corners, pocket.center, up),
     };
     let x = rotate(x0, up, turn.to_radians());
     let y = cross(up, x);
     let step = |name: String, origin: V3, curves: Vec<Curve>, cut: bool, distance: f64| Step { name, origin, x, y, curves, cut, distance };
     let outline: Shape = match &pocket.outline {
-        Outline::Round(radius) => Shape::Round(*radius),
+        Outline::Round(radius, c) => Shape::Round(*radius, [dot(sub(*c, pocket.center), x), dot(sub(*c, pocket.center), y)]),
         Outline::Polygon(corners) => {
             let mut poly: Vec<P2> = corners.iter().map(|&c| [dot(sub(c, pocket.center), x), dot(sub(c, pocket.center), y)]).collect();
             if area(&poly) < 0.0 {
@@ -174,7 +175,7 @@ fn plan(pocket: &Pocket, pattern: Pattern, h: f64, keep_seat: bool, turn: f64, u
             if pocket.hole_length <= h + 1e-6 {
                 return Err(invalid(field, format!("the hole above this pocket is only {} mm long, too short for a {} mm layer", mm(pocket.hole_length), mm(h))));
             }
-            return Ok(vec![step("Bridge membrane".into(), pocket.center, vec![Curve::Circle(r)], false, h)]);
+            return Ok(vec![step("Bridge membrane".into(), pocket.center, vec![Curve::Circle([0.0, 0.0], r)], false, h)]);
         }
         Pattern::Bridges(angles) => angles,
     };
@@ -211,9 +212,10 @@ fn plan(pocket: &Pocket, pattern: Pattern, h: f64, keep_seat: bool, turn: f64, u
     Ok(steps)
 }
 
-/// A pocket's outline in sketch coordinates, centred on the hole.
+/// A pocket's outline in sketch coordinates, the hole's axis at the origin.
 enum Shape {
-    Round(f64),
+    /// Radius and centre.
+    Round(f64, P2),
     /// Counter-clockwise corners.
     Polygon(Vec<P2>),
 }
@@ -221,14 +223,14 @@ enum Shape {
 impl Shape {
     fn curves(&self) -> Vec<Curve> {
         match self {
-            Shape::Round(radius) => vec![Curve::Circle(*radius)],
+            Shape::Round(radius, c) => vec![Curve::Circle(*c, *radius)],
             Shape::Polygon(poly) => polygon_curves(poly),
         }
     }
 
     fn area(&self) -> f64 {
         match self {
-            Shape::Round(radius) => std::f64::consts::PI * radius * radius,
+            Shape::Round(radius, _) => std::f64::consts::PI * radius * radius,
             Shape::Polygon(poly) => area(poly),
         }
     }
@@ -236,7 +238,7 @@ impl Shape {
     /// How far the outline reaches from the hole.
     fn reach(&self) -> f64 {
         match self {
-            Shape::Round(radius) => *radius,
+            Shape::Round(radius, c) => c[0].hypot(c[1]) + radius,
             Shape::Polygon(poly) => poly.iter().map(|p| p[0].hypot(p[1])).fold(0.0, f64::max),
         }
     }
@@ -257,7 +259,21 @@ impl Shape {
                 let a = area(&cut);
                 (polygon_curves(&cut), a)
             }
-            Shape::Round(radius) => disk_cut(opening, *radius),
+            Shape::Round(radius, c) => {
+                // Cut round the circle's centre, then move back.
+                let moved: Vec<P2> = opening.iter().map(|p| [p[0] - c[0], p[1] - c[1]]).collect();
+                let (curves, a) = disk_cut(&moved, *radius);
+                let back = |p: P2| [p[0] + c[0], p[1] + c[1]];
+                let curves = curves
+                    .into_iter()
+                    .map(|curve| match curve {
+                        Curve::Line(p, q) => Curve::Line(back(p), back(q)),
+                        Curve::Arc(p, m, q) => Curve::Arc(back(p), back(m), back(q)),
+                        Curve::Circle(m, r) => Curve::Circle(back(m), r),
+                    })
+                    .collect();
+                (curves, a)
+            }
         }
     }
 }
@@ -379,9 +395,10 @@ fn build(pocket: &Pocket, steps: &[Step], deepened: bool) -> Result<Value, Plugi
         "features": features,
     });
     match &pocket.outline {
-        Outline::Round(radius) => {
+        Outline::Round(radius, c) => {
             out["outline"] = json!("round");
             out["pocket_diameter"] = json!(round6(2.0 * radius));
+            out["hole_off_axis"] = json!(round6(norm(sub(*c, pocket.center))));
         }
         Outline::Polygon(corners) => {
             out["outline"] = json!("polygon");
@@ -414,9 +431,9 @@ fn sketch(s: &Step) -> Result<Value, PluginError> {
                 }
                 run_of.push(*b);
             }
-            Curve::Circle(r) => {
+            Curve::Circle(c, r) => {
                 flush(&mut run_of)?;
-                run("sketch.circle.center", json!({"center": [0.0, 0.0], "radius": r}))?;
+                run("sketch.circle.center", json!({"center": c, "radius": r}))?;
             }
             Curve::Arc(a, through, b) => {
                 flush(&mut run_of)?;
@@ -438,14 +455,26 @@ fn find_pocket(body: &str, faces: &[Value], edges: &[Value], picked: &Value, up:
         edges
             .iter()
             .filter_map(|e| {
-                let names: Vec<&str> = e["name"].as_str()?.split('|').collect();
-                if names.len() != 2 || !names.contains(&name) {
+                let (a, b) = edge_faces(e["name"].as_str()?)?;
+                let other = if a == name {
+                    b
+                } else if b == name {
+                    a
+                } else {
                     return None;
-                }
-                let other = if names[0] == name { names[1] } else { names[0] };
+                };
                 Some((other.to_string(), e))
             })
             .collect()
+    };
+    // An upright round face: its radius, a point on its axis and the axis.
+    let upright = |f: &Value| -> Option<(f64, V3, V3)> {
+        if f["surface_type"] != "cylinder" {
+            return None;
+        }
+        let c = &f["cylinder"];
+        let axis = unit(vec3(&c["axis"])?);
+        (dot(axis, up).abs() > 0.999).then_some((c["radius"].as_f64()?, vec3(&c["origin"])?, axis))
     };
     let picked_name = picked["name"].as_str().ok_or_else(|| invalid(field, "the picked face has no name"))?;
     let ceiling = match facing(picked) {
@@ -471,117 +500,187 @@ fn find_pocket(body: &str, faces: &[Value], edges: &[Value], picked: &Value, up:
     };
     let ceiling_name = ceiling["name"].as_str().ok_or_else(|| invalid(field, "the ceiling has no name"))?.to_string();
     let level = vec3(&ceiling["centroid"]).map(|c| dot(c, up)).ok_or_else(|| invalid(field, "the ceiling has no centroid"))?;
+    let height = |p: V3| dot(p, up) - level;
+    let face_height = |f: &Value| vec3(&f["centroid"]).map(height).unwrap_or(0.0);
+    let not_a_pocket = || invalid(field, "this face is not the ceiling of a pocket: its walls do not go down from it");
 
-    // The ceiling's edges, sorted by the face on their other side.
+    // The ceiling's edges: the faces across them going up are the hole's; the others go down and
+    // make the pocket's rim (its walls, or a chamfer or a round between the ceiling and a wall).
     struct Round {
         radius: f64,
         origin: V3,
         axis: V3,
-        /// Wall faces with the length of their edge along the ceiling.
-        walls: Vec<(String, f64)>,
+        area: f64,
     }
-    let mut rounds: Vec<Round> = Vec::new();
-    let mut lines: Vec<(V3, V3, String, f64)> = Vec::new();
+    let mut holes: Vec<Round> = Vec::new();
+    let mut rim: Vec<(&Value, &Value)> = Vec::new();
+    let mut other_up = false;
     for (other, edge) in neighbours(&ceiling_name) {
         let face = by_name(&other).ok_or_else(|| PluginError::Trap(format!("model.edges names a face `{other}` that model.faces does not list")))?;
-        let length = edge["length"].as_f64().unwrap_or(0.0);
-        match face["surface_type"].as_str() {
-            Some("cylinder") => {
-                let c = &face["cylinder"];
-                let (Some(radius), Some(origin), Some(axis)) = (c["radius"].as_f64(), vec3(&c["origin"]), vec3(&c["axis"]).map(unit)) else {
-                    return Err(PluginError::Trap(format!("the round face `{other}` has no axis")));
-                };
-                if dot(axis, up).abs() < 0.999 {
-                    return Err(invalid(field, "a round wall at this face is not upright, so this is not a pocket with a hole straight above it"));
-                }
-                match rounds.iter_mut().find(|r| (r.radius - radius).abs() < 1e-6 && same_axis(r.origin, r.axis, origin)) {
-                    Some(r) => r.walls.push((other, length)),
-                    None => rounds.push(Round { radius, origin, axis, walls: vec![(other, length)] }),
-                }
-            }
-            Some("plane") if facing(face).is_some_and(|c| c.abs() < 1e-3) => {
-                let (Some(a), Some(b)) = (vec3(&edge["start"]), vec3(&edge["end"])) else {
-                    return Err(PluginError::Trap(format!("the edge next to `{other}` has no end points")));
-                };
-                lines.push((a, b, other, length));
-            }
-            other_type => {
-                return Err(invalid(
-                    field,
-                    format!("the walls around this face must be round or flat and upright; one is {}", other_type.unwrap_or("of no known type")),
-                ));
-            }
+        if face_height(face) <= 1e-9 {
+            rim.push((edge, face));
+            continue;
+        }
+        let Some((radius, origin, axis)) = upright(face) else {
+            other_up = true;
+            continue;
+        };
+        let area = face["area"].as_f64().unwrap_or(0.0);
+        match holes.iter_mut().find(|r| (r.radius - radius).abs() < 1e-6 && same_axis(r.origin, r.axis, origin)) {
+            Some(r) => r.area += area,
+            None => holes.push(Round { radius, origin, axis, area }),
         }
     }
-    // How far a wall reaches from the ceiling, up (+1) or down (-1); None when it goes the other way.
-    let reach = |walls: &[(String, f64)], sign: f64| -> Option<f64> {
-        let mut least = f64::INFINITY;
-        for (name, length) in walls {
-            let face = by_name(name)?;
-            let centroid = vec3(&face["centroid"])?;
-            if sign * (dot(centroid, up) - level) <= 1e-9 || *length <= 0.0 {
-                return None;
-            }
-            least = least.min(face["area"].as_f64()? / length);
-        }
-        least.is_finite().then_some(least)
-    };
-    // The same for a round wall, from its area and its radius: a round edge's listed length is its
-    // drawn polyline's, a little short of the circle.
-    let reach_round = |round: &Round, sign: f64| -> Option<f64> {
-        reach(&round.walls, sign)?;
-        let mut area = 0.0;
-        for (name, _) in &round.walls {
-            area += by_name(name)?["area"].as_f64()?;
-        }
-        Some(area / (2.0 * std::f64::consts::PI * round.radius))
-    };
-    // A pocket's walls go down from its ceiling; the part's own underside has its walls going up.
-    let down = rounds.iter().any(|r| reach_round(r, -1.0).is_some()) || lines.iter().any(|(_, _, n, l)| reach(&[(n.clone(), *l)], -1.0).is_some());
-    if !down {
-        return Err(invalid(field, "this face is not the ceiling of a pocket: its walls do not go down from it"));
+    if rim.is_empty() {
+        return Err(not_a_pocket());
     }
-    // The hole: the round wall that goes up from the ceiling.
-    let holes: Vec<&Round> = rounds.iter().filter(|r| reach_round(r, 1.0).is_some()).collect();
+    if other_up {
+        return Err(invalid(field, "a face going up from this face is not the wall of a straight round hole"));
+    }
     let hole = match holes.as_slice() {
-        [h] => *h,
+        [h] => h,
         [] => return Err(invalid(field, "there is no round hole going up from this face")),
         _ => return Err(invalid(field, "this face has more than one hole in it; the plugin bridges one hole per pocket")),
     };
-    let hole_length = reach_round(hole, 1.0).unwrap_or(0.0);
+    // A round edge's listed length is its drawn polyline's, a little short of the circle, so the
+    // hole's length comes from its area and radius.
+    let hole_length = hole.area / (2.0 * std::f64::consts::PI * hole.radius);
     // Where the hole's axis meets the ceiling's plane.
     let center = add(hole.origin, scale(hole.axis, (level - dot(hole.origin, up)) / dot(hole.axis, up)));
-    let not_a_pocket = || invalid(field, "this face is not the ceiling of a pocket: its walls do not go down from it");
-    let others: Vec<&Round> = rounds.iter().filter(|r| !std::ptr::eq(*r, hole)).collect();
-    let (outline, depth) = match (others.as_slice(), lines.is_empty()) {
-        ([pocket], true) => {
-            if !same_axis(pocket.origin, pocket.axis, hole.origin) {
-                return Err(invalid(field, "the round pocket is not on the hole's axis"));
+
+    // The outline: the rim's edges on the ceiling, all straight or all on one circle.
+    let flat = |p: V3| sub(p, scale(up, height(p)));
+    let mut lines: Vec<(V3, V3)> = Vec::new();
+    let mut circles: Vec<(V3, f64)> = Vec::new();
+    for (edge, face) in &rim {
+        if let Some((radius, origin, axis)) = upright(face) {
+            circles.push((add(origin, scale(axis, (level - dot(origin, up)) / dot(axis, up))), radius));
+            continue;
+        }
+        let (Some(a), Some(m), Some(b)) = (vec3(&edge["start"]), vec3(&edge["mid"]), vec3(&edge["end"])) else {
+            return Err(PluginError::Trap(format!("the edge next to `{}` has no end points", face["name"])));
+        };
+        let (a, m, b) = (flat(a), flat(m), flat(b));
+        if norm(sub(a, b)) <= 1e-6 {
+            // A whole circle: its middle point is across from its start.
+            circles.push((scale(add(a, m), 0.5), norm(sub(a, m)) / 2.0));
+        } else if norm(sub(m, scale(add(a, b), 0.5))) <= 1e-6 {
+            lines.push((a, b));
+        } else {
+            // An arc: the circle through its start, middle and end.
+            let (u, w) = (sub(a, m), sub(b, m));
+            let uw = cross(u, w);
+            let c = add(m, scale(cross(sub(scale(w, dot(u, u)), scale(u, dot(w, w))), uw), 1.0 / (2.0 * dot(uw, uw))));
+            circles.push((c, norm(sub(a, c))));
+        }
+    }
+    let not_round_or_polygon = || invalid(field, "the pocket must be round or a convex polygon (such as a hexagon or square nut trap) around the hole");
+    let outline = match (lines.is_empty(), circles.first()) {
+        (true, Some(&(c, radius))) => {
+            if circles.iter().any(|&(d, s)| norm(sub(d, c)) > 1e-6 || (s - radius).abs() > 1e-6) {
+                return Err(not_round_or_polygon());
             }
-            if pocket.radius <= hole.radius {
+            if radius <= hole.radius {
                 return Err(not_a_pocket());
             }
-            (Outline::Round(pocket.radius), reach_round(pocket, -1.0).ok_or_else(not_a_pocket)?)
-        }
-        ([], false) => {
-            let walls: Vec<(String, f64)> = lines.iter().map(|(_, _, n, l)| (n.clone(), *l)).collect();
-            let depth = reach(&walls, -1.0).ok_or_else(not_a_pocket)?;
-            let corners = chain(&lines).ok_or_else(|| invalid(field, "the pocket's flat walls do not close round the hole"))?;
-            let corners: Vec<V3> = corners.into_iter().map(|c| sub(c, scale(up, dot(c, up) - level))).collect();
-            if !convex_around(&corners, center, up) {
-                return Err(invalid(field, "the pocket must be round or a convex polygon (such as a hexagon or square nut trap) around the hole"));
+            if norm(sub(c, center)) + hole.radius > radius + 1e-6 {
+                return Err(invalid(field, "the hole runs into the pocket's wall"));
             }
-            (Outline::Polygon(corners), depth)
+            Outline::Round(radius, c)
         }
-        _ => return Err(invalid(field, "the pocket must be round or a convex polygon (such as a hexagon or square nut trap) around the hole")),
+        (false, None) => {
+            let corners = chain(&lines).ok_or_else(|| invalid(field, "the pocket's walls do not close round the hole"))?;
+            if !convex_around(&corners, center, up) {
+                return Err(not_round_or_polygon());
+            }
+            Outline::Polygon(corners)
+        }
+        _ => return Err(not_round_or_polygon()),
     };
+
+    // How far the pocket reaches down: through its upright walls, and where a chamfer or a round
+    // sits between the ceiling and a wall, through that and then the wall below it.
+    let is_wall = |f: &Value| upright(f).is_some() || facing(f).is_some_and(|c| c.abs() < 1e-3);
+    let mut walls: Vec<(f64, &Value, f64)> = Vec::new();
+    let mut depth = f64::INFINITY;
+    for (edge, face) in &rim {
+        if is_wall(face) {
+            walls.push((0.0, face, edge["length"].as_f64().unwrap_or(0.0)));
+            continue;
+        }
+        let name = face["name"].as_str().unwrap_or_default();
+        let mut lowest = 0.0f64;
+        let mut below = Vec::new();
+        for (other, e) in neighbours(name) {
+            for key in ["start", "mid", "end"] {
+                if let Some(p) = vec3(&e[key]) {
+                    lowest = lowest.min(height(p));
+                }
+            }
+            if let Some(f) = by_name(&other).filter(|f| is_wall(f) && face_height(f) < -1e-9) {
+                below.push((f, e["length"].as_f64().unwrap_or(0.0)));
+            }
+        }
+        if below.is_empty() {
+            depth = depth.min(-lowest);
+        }
+        walls.extend(below.into_iter().map(|(f, l)| (-lowest, f, l)));
+    }
+    // A flat wall's height is its area over its top edge's length; a round wall's, the area of all
+    // its pieces over the circle's length.
+    let mut rounds: Vec<(f64, f64, V3, V3, f64, Vec<&str>)> = Vec::new();
+    for (offset, face, length) in walls {
+        let area = face["area"].as_f64().unwrap_or(0.0);
+        let name = face["name"].as_str().unwrap_or_default();
+        match upright(face) {
+            Some((radius, origin, axis)) => match rounds.iter_mut().find(|r| (r.1 - radius).abs() < 1e-6 && same_axis(r.2, r.3, origin)) {
+                Some(r) if r.5.contains(&name) => {}
+                Some(r) => {
+                    r.0 = r.0.min(offset);
+                    r.4 += area;
+                    r.5.push(name);
+                }
+                None => rounds.push((offset, radius, origin, axis, area, vec![name])),
+            },
+            None if length > 0.0 => depth = depth.min(offset + area / length),
+            None => {}
+        }
+    }
+    for (offset, radius, _, _, area, _) in rounds {
+        depth = depth.min(offset + area / (2.0 * std::f64::consts::PI * radius));
+    }
+    if !depth.is_finite() || depth <= 0.0 {
+        return Err(not_a_pocket());
+    }
     Ok(Pocket { body: body.to_string(), ceiling: ceiling_name, center, hole_radius: hole.radius, outline, depth, hole_length })
 }
 
+/// The two faces an edge lies between, from its name `A|B`. A face's own name may hold a `|` in
+/// brackets, as a chamfer's or a round's does: `F9:blend(F8:side:c2|F8:top)`.
+fn edge_faces(name: &str) -> Option<(&str, &str)> {
+    let mut depth = 0i32;
+    let mut cut = None;
+    for (i, ch) in name.char_indices() {
+        match ch {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            '|' if depth == 0 => {
+                if cut.is_some() {
+                    return None;
+                }
+                cut = Some(i);
+            }
+            _ => {}
+        }
+    }
+    let i = cut?;
+    Some((&name[..i], &name[i + 1..]))
+}
+
 /// Straight edges joined end to end into one closed loop of corners; collinear corners dropped.
-fn chain(lines: &[(V3, V3, String, f64)]) -> Option<Vec<V3>> {
+fn chain(lines: &[(V3, V3)]) -> Option<Vec<V3>> {
     let close = |a: V3, b: V3| norm(sub(a, b)) < 1e-6;
-    let mut left: Vec<(V3, V3)> = lines.iter().map(|(a, b, _, _)| (*a, *b)).collect();
+    let mut left: Vec<(V3, V3)> = lines.to_vec();
     let (first, mut at) = left.remove(0);
     let mut corners = vec![first];
     while !left.is_empty() {

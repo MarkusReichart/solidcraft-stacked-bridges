@@ -3,7 +3,7 @@
   "id": "stacked-bridges",
   "name": "Stacked Bridges",
   "kind": "plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "licence": "MIT",
   "min_app_version": "0.53.0",
   "summary": "Counterbores and nut traps that print upside down without support: stacked bridge layers in a square, hexagon or octagon pattern, or a sacrificial layer.",
@@ -17,7 +17,7 @@
     "commands:solid"
   ],
   "files": [
-    {"asset": "stacked-bridges-1.0.0.zip", "role": "package"},
+    {"asset": "stacked-bridges-1.0.1.zip", "role": "package"},
     {"path": "docs/app-from-below.png", "role": "image"},
     {"path": "docs/app-hexagon-closeup.png", "role": "image"},
     {"path": "docs/patterns.png", "role": "image"},
