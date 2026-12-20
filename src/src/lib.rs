@@ -656,8 +656,14 @@ fn find_pocket(body: &str, faces: &[Value], edges: &[Value], picked: &Value, up:
 }
 
 /// The two faces an edge lies between, from its name `A|B`. A face's own name may hold a `|` in
-/// brackets, as a chamfer's or a round's does: `F9:blend(F8:side:c2|F8:top)`.
+/// brackets, as a chamfer's or a round's does: `F9:blend(F8:side:c2|F8:top)`. The pieces of a
+/// split edge (an imported circle cut in two, say) are named `A|B~1`, `A|B~2`: the suffix numbers
+/// the piece and belongs to no face.
 fn edge_faces(name: &str) -> Option<(&str, &str)> {
+    let name = match name.rsplit_once('~') {
+        Some((base, n)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => base,
+        _ => name,
+    };
     let mut depth = 0i32;
     let mut cut = None;
     for (i, ch) in name.char_indices() {
